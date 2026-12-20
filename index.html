@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>存款助手</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f5f7fb;color:#1b1d21;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+#wrap{max-width:520px;margin:0 auto;padding:14px 14px 84px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 2px 12px}
+.top h1{margin:0;font-size:21px;letter-spacing:-.3px}
+.top .sub{color:#8b90a0;font-size:12px}
+.card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.card.tight{padding:11px 14px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card-hd h3{margin:0;font-size:15px}
+.meta{color:#8b90a0;font-size:12px}
+.big{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.big i{font-size:14px;font-style:normal;font-weight:600;color:#9aa0b0;margin-left:2px}
+.split{display:flex;gap:10px;margin-top:12px}
+.pill{flex:1;background:#f7f9fd;border-radius:12px;padding:9px 10px}
+.pill .k{color:#8b90a0;font-size:12px}
+.pill .v{font-size:17px;font-weight:700;margin-top:2px}
+.green{color:#0e9f6e}.orange{color:#e07b00}
+.stats{display:flex;gap:8px}
+.stat{flex:1;background:#f7f9fd;border-radius:13px;padding:11px 6px;text-align:center}
+.stat b{display:block;font-size:19px;font-weight:700;letter-spacing:-.5px}
+.stat b i{font-size:11px;font-style:normal;color:#9aa0b0;margin-left:1px}
+.stat span{font-size:11.5px;color:#8b90a0}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f0f2f7}
+.row:first-child{border-top:none}
+.row .nm{flex:1;min-width:0}
+.row .nm b{font-weight:600}
+.row .nm span{display:block;color:#8b90a0;font-size:11.5px;margin-top:1px}
+.row .amt{font-weight:700;white-space:nowrap}
+.bar{height:6px;border-radius:4px;background:#eef1f7;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:4px;background:#3f7cff}
+.chart{display:flex;align-items:flex-end;gap:10px;height:118px;padding-top:6px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col .v{font-size:11px;color:#5b6172;margin-bottom:4px}
+.col .b{width:100%;background:linear-gradient(180deg,#5b93ff,#2f6bff);border-radius:6px 6px 3px 3px;min-height:3px}
+.col .l{font-size:11px;color:#8b90a0;margin-top:6px}
+.filter{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.filter::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:6px 12px;border-radius:999px;background:#fff;color:#5b6172;font-size:13px;border:1px solid #e8ecf4}
+.chip.on{background:#1b1d21;color:#fff;border-color:#1b1d21}
+.item{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:9px}
+.item .h{display:flex;justify-content:space-between;align-items:baseline}
+.item .h b{font-size:15px}
+.item .h .a{font-weight:700;font-size:16px}
+.item .s{color:#8b90a0;font-size:12px;margin-top:4px;line-height:1.6}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:5px;background:#eef4ff;color:#3f7cff;margin-right:4px}
+.tag.warn{background:#fff4e5;color:#e07b00}
+.tag.dim{background:#f2f4f8;color:#8b90a0}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid #eef1f7;padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav .in{max-width:520px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;padding:10px 0 11px;font-size:12px;color:#8b90a0;font-family:inherit}
+nav button .ic{display:block;font-size:19px;line-height:1.2}
+nav button.on{color:#1b1d21;font-weight:600}
+.note{color:#8b90a0;font-size:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<nav><div class="in" id="tabs"></div></nav>
+<script>
+var BOOT = {"rows":[{"seq":1,"amt":20.0,"bank":"G","start":"","term":"活期","due":"","way":"","rate":null,"note":"","interest":null},{"seq":2,"amt":18.0,"bank":"LJ基金","start":"","term":"活期","due":"","way":"","rate":null,"note":"","interest":null},{"seq":3,"amt":50.0,"bank":"众邦","start":"2024/5/22","term":"5年","due":"2029/5/22","way":"","rate":4.45,"note":"2.95-1.5%，1.5是成长值","interest":null},{"seq":4,"amt":16.0,"bank":"众邦","start":"2025/3/23","term":"5年","due":"2030/3/23","way":"滚存","rate":3.465,"note":"1.95-1.5，1.5是成长值","interest":null},{"seq":5,"amt":4.0,"bank":"众邦","start":"2025/4/2","term":"5年","due":"2030/4/2","way":"滚存","rate":3.465,"note":"1.95-1.8，1.8是成长值","interest":null},{"seq":6,"amt":10.0,"bank":"众邦","start":"2026/1/22","term":"1年","due":"2027/1/22","way":"","rate":null,"note":"","interest":null},{"seq":7,"amt":10.0,"bank":"活期","start":"2026/11/19","term":"活期","due":"","way":"","rate":null,"note":"","interest":null},{"seq":8,"amt":20.0,"bank":"LJ活期","start":"","term":"活期","due":"","way":"","rate":null,"note":"","interest":null},{"seq":9,"amt":20.0,"bank":"华通","start":"2026/1/22","term":"1年","due":"2027/1/22","way":"","rate":2.1,"note":"","interest":null},{"seq":10,"amt":40.0,"bank":"华通","start":"2026/5/7","term":"1年","due":"2027/5/7","way":"","rate":2.1,"note":"1.6+0.5","interest":null},{"seq":11,"amt":20.0,"bank":"华通","start":"2026/8/11","term":"5年","due":"2031/8/11","way":"","rate":2.1,"note":"存单03916498 产品MBSS01005-04","interest":2.1},{"seq":12,"amt":20.0,"bank":"华通","start":"2026/10/9","term":"5年","due":"2031/10/9","way":"","rate":2.1,"note":"","interest":null},{"seq":13,"amt":10.0,"bank":"华通","start":"2026/12/20","term":"1年","due":"2027/12/20","way":"","rate":2.1,"note":"","interest":null},{"seq":14,"amt":20.0,"bank":"富民","start":"2023/8/17","term":"5年","due":"2028/8/17","way":"月出来","rate":4.05,"note":"利息三个月出来一次","interest":1.05},{"seq":15,"amt":30.0,"bank":"富民","start":"2023/9/8","term":"5年","due":"2028/9/8","way":"月出来","rate":4.05,"note":"利息三个月出来一次","interest":6.075},{"seq":16,"amt":40.0,"bank":"富民","start":"2026/2/26","term":"2年","due":"2028/2/26","way":"","rate":2.1,"note":"1.6+0.息","interest":0.81},{"seq":17,"amt":10.0,"bank":"富民","start":"2026/2/26","term":"2年","due":"2028/2/26","way":"","rate":2.55,"note":"1.65+0.9%","interest":null},{"seq":18,"amt":30.0,"bank":"金城","start":"2026/9/4","term":"5年","due":"2031/9/4","way":"","rate":2.0,"note":"","interest":null},{"seq":19,"amt":20.0,"bank":"金城","start":"2026/11/18","term":"5年","due":"2031/11/18","way":"","rate":2.0,"note":"","interest":null},{"seq":20,"amt":45.0,"bank":"三湘","start":"2026/9/4","term":"2年","due":"2028/9/4","way":"","rate":2.0,"note":"","interest":null},{"seq":21,"amt":5.0,"bank":"三湘","start":"2026/10/8","term":"2年","due":"2028/10/8","way":"","rate":2.0,"note":"","interest":null},{"seq":22,"amt":20.0,"bank":"新网银行","start":"2026/10/9","term":"3年","due":"2029/10/9","way":"","rate":1.9,"note":"","interest":null},{"seq":23,"amt":10.0,"bank":"新网银行","start":"2026/12/3","term":"5年","due":"2031/12/3","way":"","rate":2.0,"note":"","interest":null},{"seq":24,"amt":50.0,"bank":"众邦LJ","start":"2024/5/23","term":"5年","due":"2029/5/23","way":"滚存","rate":4.15,"note":"1.95-1.5，1.5是成长值","interest":12.5},{"seq":25,"amt":50.0,"bank":"华通LJ","start":"2026/8/2","term":"5年","due":"2031/8/2","way":"","rate":2.1,"note":"","interest":null},{"seq":26,"amt":50.0,"bank":"金城LJ","start":"2026/9/4","term":"5年","due":"2031/9/4","way":"","rate":2.0,"note":"","interest":null}],"today":"2026-12-20","updated":"2026-12-20 23:19"};
+var TAB = 'overview';
+var FILTER = '';
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+function n1(x){ return (Math.round(x * 10) / 10).toFixed(x % 1 === 0 ? 0 : 1); }
+function pct(x){ return (x * 100).toFixed(1) + '%'; }
+function w(x){ return x >= 100 ? x.toFixed(0) : x.toFixed(x % 1 === 0 ? 0 : 1); }
+
+var ROWS = BOOT.rows || [];
+var TODAY = BOOT.today || '';
+
+function sum(arr, f){ return arr.reduce(function(s, x){ return s + (f ? f(x) : x); }, 0); }
+function isCurrent(r){ return r.term === '活期'; }
+function yearsOf(r){ return parseFloat(r.term) || 0; }
+
+function computed(){
+  var total = sum(ROWS, function(r){ return r.amt; });
+  var cur = sum(ROWS.filter(isCurrent), function(r){ return r.amt; });
+  var fixed = total - cur;
+  var rated = ROWS.filter(function(r){ return r.rate != null; });
+  var unratedAmt = sum(ROWS.filter(function(r){ return r.rate == null; }), function(r){ return r.amt; });
+  var annual = sum(rated, function(r){ return r.amt * r.rate / 100; });
+  var lifetime = sum(rated.filter(function(r){ return !isCurrent(r); }), function(r){ return r.amt * r.rate / 100 * yearsOf(r); });
+  return {total: total, cur: cur, fixed: fixed, annual: annual, lifetime: lifetime, unrated: unratedAmt, ratedAmt: sum(rated, function(r){ return r.amt; })};
+}
+
+function byBank(){
+  var m = {};
+  ROWS.forEach(function(r){ m[r.bank] = (m[r.bank] || 0) + r.amt; });
+  return Object.keys(m).map(function(k){ return {bank: k, amt: m[k]}; }).sort(function(a, b){ return b.amt - a.amt; });
+}
+
+function byYear(){
+  var m = {};
+  ROWS.forEach(function(r){ if (r.due) { var y = r.due.slice(0, 4); m[y] = (m[y] || 0) + r.amt; } });
+  return Object.keys(m).sort().map(function(y){ return {y: y, amt: m[y]}; });
+}
+
+function viewOverview(){
+  var c = computed();
+  var banks = byBank(), years = byYear();
+  var maxBank = banks.length ? banks[0].amt : 1;
+  var maxYear = years.reduce(function(m, x){ return Math.max(m, x.amt); }, 1);
+  var h = '';
+  h += '<div class="top"><h1>💰 我的存款</h1><div class="sub">' + esc(BOOT.today) + ' · ' + ROWS.length + ' 笔</div></div>';
+
+  h += '<div class="card">';
+  h += '<div class="meta">总存款</div>';
+  h += '<div class="big">' + w(c.total) + '<i>万</i></div>';
+  h += '<div class="split">';
+  h += '<div class="pill"><div class="k">定期</div><div class="v">' + w(c.fixed) + '<i style="font-size:12px;font-style:normal;color:#9aa0b0"> 万</i></div></div>';
+  h += '<div class="pill"><div class="k">活期</div><div class="v">' + w(c.cur) + '<i style="font-size:12px;font-style:normal;color:#9aa0b0"> 万</i></div></div>';
+  h += '</div></div>';
+
+  h += '<div class="card">';
+  h += '<div class="card-hd"><h3>收益估算</h3><div class="meta">按表内利率</div></div>';
+  h += '<div class="stats">';
+  h += '<div class="stat"><b>¥' + w(c.annual) + '<i>万/年</i></b><span>年化利息</span></div>';
+  h += '<div class="stat"><b>¥' + w(c.lifetime) + '<i>万</i></b><span>到期总利息</span></div>';
+  h += '</div>';
+  if (c.unrated > 0) {
+    h += '<div class="note" style="margin-top:10px">⚠️ 还有 <b>' + w(c.unrated) + ' 万</b> 未填利率（不计入估算），补完后重新生成即可。</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card">';
+  h += '<div class="card-hd"><h3>按银行</h3><div class="meta">' + banks.length + ' 个来源</div></div>';
+  banks.forEach(function(b){
+    h += '<div class="row" style="display:block;border-top:1px solid #f0f2f7">';
+    h += '<div style="display:flex;justify-content:space-between"><b>' + esc(b.bank) + '</b><span class="amt">' + w(b.amt) + ' 万</span></div>';
+    h += '<div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:' + (b.amt / maxBank * 100) + '%"></i></div><span class="meta" style="width:42px;text-align:right">' + pct(b.amt / c.total) + '</span></div>';
+    h += '</div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card">';
+  h += '<div class="card-hd"><h3>到期时间分布</h3><div class="meta">按到期年份 · 万</div></div>';
+  h += '<div class="chart">';
+  years.forEach(function(y){
+    h += '<div class="col"><div class="v">' + w(y.amt) + '</div><div class="b" style="height:' + Math.max(2, y.amt / maxYear * 78) + '%"></div><div class="l">' + y.y.slice(2) + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div class="note" style="margin-top:6px">活期 ' + w(c.cur) + ' 万无到期日，未计入此图。</div>';
+  h += '</div>';
+
+  if (BOOT.updated) {
+    h += '<div class="note" style="text-align:center;padding:4px 0 6px">数据来源：飞书存款记录表 · 生成于 ' + esc(BOOT.updated) + '</div>';
+  }
+  return h;
+}
+
+function viewDetail(){
+  var banks = ['', ].concat(Object.keys(ROWS.reduce(function(m, r){ m[r.bank] = 1; return m; }, {})));
+  var rows = ROWS.slice().sort(function(a, b){
+    if (!a.due && b.due) return 1; if (a.due && !b.due) return -1;
+    return (a.due || '').localeCompare(b.due || '') || a.amt - b.amt;
+  });
+  if (FILTER) rows = rows.filter(function(r){ return r.bank === FILTER; });
+  var h = '';
+  h += '<div class="top"><h1>明细</h1><div class="sub">' + rows.length + ' 笔</div></div>';
+  h += '<div class="filter">';
+  h += '<span class="chip' + (FILTER === '' ? ' on' : '') + '" onclick="setFilter(\'\')">全部</span>';
+  banks.slice(1).forEach(function(b){
+    h += '<span class="chip' + (FILTER === b ? ' on' : '') + '" onclick="setFilter(\'' + esc(b) + '\')">' + esc(b) + '</span>';
+  });
+  h += '</div>';
+  rows.forEach(function(r){
+    var est = r.rate != null && !isCurrent(r) ? r.amt * r.rate / 100 * yearsOf(r) : null;
+    h += '<div class="item">';
+    h += '<div class="h"><b>' + esc(r.bank) + '</b><span class="a">' + w(r.amt) + ' 万</span></div>';
+    h += '<div class="s">';
+    if (r.term) h += '<span class="tag' + (isCurrent(r) ? ' dim' : '') + '">' + esc(r.term) + '</span>';
+    if (r.rate != null) h += '<span class="tag">' + r.rate + '%</span>';
+    else h += '<span class="tag warn">待补利率</span>';
+    if (r.way) h += '<span class="tag dim">' + esc(r.way) + '</span>';
+    h += '<br>' + (r.start ? esc(r.start.replace(/\//g, '-')) : '—') + ' → ' + (r.due ? esc(r.due.replace(/\//g, '-')) : '无到期日');
+    if (est != null) h += ' · 到期利息 ' + est.toFixed(2) + ' 万';
+    if (r.note) h += '<br>' + esc(r.note);
+    h += '</div></div>';
+  });
+  if (!rows.length) h += '<div class="card"><div class="note">没有符合的记录</div></div>';
+  return h;
+}
+
+function setFilter(b){ FILTER = b; render(); window.scrollTo(0, 0); }
+
+function render(){
+  document.getElementById('wrap').innerHTML = (TAB === 'overview' ? viewOverview() : viewDetail());
+  var tabs = [['overview', '📊', '概览'], ['detail', '📋', '详情']];
+  document.getElementById('tabs').innerHTML = tabs.map(function(t){
+    return '<button class="' + (TAB === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')"><span class="ic">' + t[1] + '</span>' + t[2] + '</button>';
+  }).join('');
+}
+
+function go(t){ TAB = t; render(); window.scrollTo(0, 0); }
+
+render();
+</script>
+</body>
+</html>
